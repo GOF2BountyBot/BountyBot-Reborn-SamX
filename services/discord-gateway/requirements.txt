@@ -1,6 +1,6 @@
 discord.py==2.7.1
 audioop-lts==0.2.2  # audioop removed in Python 3.13; discord.py voice depends on it
-httpx==0.28.1
+httpx==0.29.0
 idna==3.20  # CVE-2026-45409: bypass of CVE-2024-3651 fix; transitive dep of httpx/aiohttp
 aiohttp[speedups]==3.14.5
 fastapi==0.165.0

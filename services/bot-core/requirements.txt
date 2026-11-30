@@ -15,7 +15,7 @@ asyncpg==0.32.0
 alembic==1.20.1
 pydantic==2.14.4
 pydantic-settings==2.16.3  # GHSA-4xgf-cpjx-pc3j: symlink traversal outside secrets_dir; transitive via fastapi[standard]
-httpx==0.28.1
+httpx==0.29.0
 idna==3.20  # CVE-2026-45409: bypass of CVE-2024-3651 fix; transitive dep of httpx/requests
 # Scheduling library
 apscheduler==3.11.3

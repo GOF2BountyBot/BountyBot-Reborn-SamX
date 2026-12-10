@@ -5,7 +5,7 @@ idna==3.21  # CVE-2026-45409: bypass of CVE-2024-3651 fix; transitive dep of htt
 aiohttp[speedups]==3.14.5
 fastapi==0.165.2
 python-multipart==0.0.34  # required by FastAPI for UploadFile / multipart form parsing (used by /channels/{id}/upload-batch)
-uvicorn[standard]==0.55.0
+uvicorn[standard]==0.56.0
 rapidfuzz==3.14.7
 apscheduler==3.11.3
 orjson==3.13.0

@@ -1,9 +1,9 @@
-fastapi[standard]==0.165.2
+fastapi[standard]==0.167.0
 fastapi-health==0.4.0
 fastapi-sqlalchemy==0.2.1
 #fastapi-healthcheck
 #fastapi-healthcheck-sqlalchemy
-uvicorn[standard]==0.55.0
+uvicorn[standard]==0.56.0
 hypercorn[uvloop]==0.18.0
 aiohttp[speedups]==3.14.5
 SQLAlchemy[asyncio]==2.1.10
@@ -16,7 +16,7 @@ alembic==1.20.1
 pydantic==2.14.4
 pydantic-settings==2.16.4  # GHSA-4xgf-cpjx-pc3j: symlink traversal outside secrets_dir; transitive via fastapi[standard]
 httpx==0.29.0
-idna==3.21  # CVE-2026-45409: bypass of CVE-2024-3651 fix; transitive dep of httpx/requests
+idna==3.22  # CVE-2026-45409: bypass of CVE-2024-3651 fix; transitive dep of httpx/requests
 # Scheduling library
 apscheduler==3.11.3
 python-dotenv==1.2.4
@@ -26,7 +26,7 @@ orjson==3.13.0
 tenacity==9.2.1
 
 # Testing & QC
-pylint==4.1.5
+pylint==4.2.0
 pytest==9.2.0
 pytest-asyncio==1.5.0
 pytest-cov==7.1.0

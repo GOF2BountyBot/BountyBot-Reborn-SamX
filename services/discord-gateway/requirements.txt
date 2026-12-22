@@ -6,7 +6,7 @@ aiohttp[speedups]==3.14.5
 fastapi==0.168.3
 python-multipart==0.0.37  # required by FastAPI for UploadFile / multipart form parsing (used by /channels/{id}/upload-batch)
 uvicorn[standard]==0.58.0
-rapidfuzz==3.14.7
+rapidfuzz==4.0.1
 apscheduler==3.11.3
 orjson==3.13.0
 tenacity==9.2.1

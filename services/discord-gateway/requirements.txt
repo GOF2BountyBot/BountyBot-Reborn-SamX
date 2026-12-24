@@ -3,16 +3,16 @@ audioop-lts==0.3.1  # audioop removed in Python 3.13; discord.py voice depends o
 httpx==0.29.0
 idna==3.22  # CVE-2026-45409: bypass of CVE-2024-3651 fix; transitive dep of httpx/aiohttp
 aiohttp[speedups]==3.14.5
-fastapi==0.168.3
+fastapi==0.168.4
 python-multipart==0.0.37  # required by FastAPI for UploadFile / multipart form parsing (used by /channels/{id}/upload-batch)
 uvicorn[standard]==0.58.0
 rapidfuzz==3.14.7
-apscheduler==3.11.3
+apscheduler==3.11.4
 orjson==3.13.0
 tenacity==9.2.1
 
 # Testing & QC
-pylint==4.2.0
+pylint==4.2.1
 pytest==9.2.0
 pytest-asyncio==1.5.0
 pytest-cov==7.1.0

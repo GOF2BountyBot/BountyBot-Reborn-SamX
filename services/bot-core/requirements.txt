@@ -1,4 +1,4 @@
-fastapi[standard]==0.168.5
+fastapi[standard]==0.169.0
 fastapi-health==0.4.0
 fastapi-sqlalchemy==0.2.1
 #fastapi-healthcheck

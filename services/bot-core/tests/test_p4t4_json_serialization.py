@@ -150,7 +150,9 @@ class TestNoDeprecationWarning:
         async def _ping():
             return {"status": "ok"}
 
-        deprecation_warnings = self._capture_fastapi_deprecation_warnings(app)
+        # orjson is deliberately not installed (unpatched CVEs); stub it so the response renders.
+        with patch("fastapi.responses.orjson", MagicMock(dumps=MagicMock(return_value=b"{}"))):
+            deprecation_warnings = self._capture_fastapi_deprecation_warnings(app)
         assert deprecation_warnings, (
             "Expected FastAPIDeprecationWarning when using default_response_class=ORJSONResponse "
             "in FastAPI 0.136+, but none was emitted at request time. "

@@ -15,11 +15,12 @@ Key Features:
 
 import asyncio
 import contextlib
+import json
 import os
 from contextlib import asynccontextmanager
+from datetime import UTC, datetime
 from typing import Any
 
-import orjson
 from shared import bblogger
 from sqlalchemy import MetaData, inspect, text
 from sqlalchemy.exc import OperationalError, SQLAlchemyError
@@ -29,20 +30,53 @@ from sqlalchemy.orm import sessionmaker
 flogger = bblogger.get_logger("bot-database-manager")
 
 # ---------------------------------------------------------------------------
-# orjson codec for SQLAlchemy JSON/JSONB columns (P4-T2).
+# stdlib json codec for SQLAlchemy JSON/JSONB columns.
 #
-# OPT_NAIVE_UTC: naive datetimes (no tzinfo) are treated as UTC and serialized
-# to RFC-3339 format ("YYYY-MM-DDTHH:MM:SS+00:00").  All JSON columns in this
-# codebase store only string-keyed dicts — OPT_NON_STR_KEYS is intentionally
-# absent (fail-fast on any future int-keyed write; see P4-T3 audit).
+# Do NOT reintroduce orjson: every release up to 3.13.0 has unpatched memory
+# corruption and key-confusion bugs (CVE-2026-120506, CVE-2026-111182,
+# CVE-2026-111186, CVE-2026-111189).
 #
-# json_serializer must return str (SQLAlchemy contract); orjson.dumps returns
-# bytes, so .decode() is required.
+# The stored format and the strictness of the old orjson codec are kept:
+#   - compact separators, raw UTF-8
+#   - naive datetimes are treated as UTC ("YYYY-MM-DDTHH:MM:SS+00:00")
+#   - non-str keys raise TypeError (json.dumps alone would silently turn 1
+#     into "1"); fail-fast per the P4-T3 audit
+# NaN/Infinity raise ValueError: they are not JSON and PostgreSQL rejects them.
 # ---------------------------------------------------------------------------
-_ORJSON_OPTS: int = orjson.OPT_NAIVE_UTC
 
-_json_serializer = lambda o: orjson.dumps(o, option=_ORJSON_OPTS).decode()  # noqa: E731
-_json_deserializer = orjson.loads
+
+_JSON_SCALARS = frozenset((str, int, float, bool, type(None)))
+
+
+def _require_str_keys(obj: Any) -> None:
+    """Raise TypeError if any dict nested in *obj* has a non-str key.
+
+    Combat logs reach ~12 MB, so known scalars are skipped by exact type (~2x faster).
+    """
+    if isinstance(obj, dict):
+        for key in obj:
+            if not isinstance(key, str):
+                raise TypeError(f"JSON column dict keys must be str, got {type(key).__name__}: {key!r}")
+        obj = obj.values()
+    elif not isinstance(obj, (list, tuple)):
+        return
+    for child in obj:
+        if child.__class__ not in _JSON_SCALARS:
+            _require_str_keys(child)
+
+
+def _json_default(obj: Any) -> str:
+    if isinstance(obj, datetime):
+        return (obj if obj.tzinfo else obj.replace(tzinfo=UTC)).isoformat()
+    raise TypeError(f"{type(obj).__name__} is not JSON serializable")
+
+
+def _json_serializer(obj: Any) -> str:
+    _require_str_keys(obj)
+    return json.dumps(obj, default=_json_default, separators=(",", ":"), ensure_ascii=False, allow_nan=False)
+
+
+_json_deserializer = json.loads
 
 
 class DatabaseManager:

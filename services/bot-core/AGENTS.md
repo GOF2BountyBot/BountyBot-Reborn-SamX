@@ -32,7 +32,6 @@ Authoritative reference for AI agents doing maintenance, troubleshooting, or fea
 | **Pydantic v2** | Request/response schemas; `ConfigDict(from_attributes=True)`, `.model_dump()` |
 | **Pillow (PIL)** | Map rendering in `map_renderer.py` |
 | **httpx** | Async HTTP client used by executors and `gateway_push.py` to call discord-gateway and the local scheduler API |
-| **orjson** | Fast JSON serialization (P4-T2 codec work) |
 | **tenacity** | Transient-only HTTP retry with Full Jitter (`shared/http_retry.py`) |
 | **bblogger** | Custom logging utility from `services/shared/bblogger.py`; vendored into `src/shared/` (with `http_retry.py`) so host runs/tests resolve it; Docker overlays the canonical copy at build time |
 | **pytest** | Test runner; `asyncio_mode = auto` (root `pyproject.toml` and service-local `pytest.ini`) |

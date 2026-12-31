@@ -8,7 +8,7 @@ python-multipart==0.0.37  # required by FastAPI for UploadFile / multipart form 
 uvicorn[standard]==0.58.0
 rapidfuzz==4.0.1
 apscheduler==3.11.4
-orjson==3.13.0
+# Do not add orjson: discord.py uses it automatically when installed, and it has unpatched CVEs (CVE-2026-120506 et al.)
 tenacity==9.2.1
 
 # Testing & QC

@@ -92,8 +92,9 @@ await db_manager.shutdown()
 
 `initialize()` creates:
 1. An `AsyncEngine` via `create_async_engine()` (asyncpg dialect), with
-   orjson as `json_serializer`/`json_deserializer` for all JSON/JSONB columns
-   (P4-T2; `OPT_NAIVE_UTC`, no `OPT_NON_STR_KEYS` — int-keyed writes fail fast)
+   stdlib `json` as `json_serializer`/`json_deserializer` for all JSON/JSONB columns
+   (naive datetimes stored as UTC, int-keyed writes fail fast; orjson was removed
+   for unpatched CVEs — do not reintroduce it)
 2. A `sessionmaker(bind=engine, class_=AsyncSession, expire_on_commit=False)`
 3. Connection pool with env-var-configurable settings
 

@@ -22,7 +22,6 @@ apscheduler==3.11.4
 python-dotenv==1.2.5
 Pillow==13.0.0
 zstandard==0.26.0
-orjson==3.13.0
 tenacity==9.2.1
 
 # Testing & QC

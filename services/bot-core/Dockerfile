@@ -8,16 +8,24 @@ ENV PYTHONDONTWRITEBYTECODE=1
 ENV PATH=/opt/venv/bin:${PATH}
 ENV PYTHONPATH=/opt/venv/
 
+# pg_dump refuses to dump a server newer than itself, so the client major version
+# must match the postgres:<major> image in the compose files. Debian trixie only
+# ships 17; 18 comes from the official PostgreSQL apt repository. The signing key
+# is taken from the postgres image itself.
+COPY --from=postgres:18 /usr/local/share/keyrings/postgres.gpg.asc /usr/share/keyrings/postgres.gpg.asc
+
 RUN echo 'tzdata tzdata/Areas select Etc' | debconf-set-selections && \
     echo 'tzdata tzdata/Zones/Etc select UTC' | debconf-set-selections && \
+    echo 'deb [signed-by=/usr/share/keyrings/postgres.gpg.asc] https://apt.postgresql.org/pub/repos/apt trixie-pgdg main' \
+        > /etc/apt/sources.list.d/pgdg.list && \
     apt-get update && \
     apt-get install -y --no-install-recommends \
         curl \
         wget \
         git \
         openssl \
-        # PostgreSQL client for migration tooling
-        postgresql-client \
+        # PostgreSQL client (pg_dump) for scheduled backups (pg_backup_executor)
+        postgresql-client-18 \
         # 7zip for extraction of assets on container startup
         7zip \
         # zstd for pg_dump backup compression (used by pg_backup_executor)

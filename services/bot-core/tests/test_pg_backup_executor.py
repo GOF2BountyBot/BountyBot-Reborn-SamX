@@ -24,6 +24,7 @@ from __future__ import annotations
 import concurrent.futures
 import inspect
 import os
+import re
 import subprocess
 import sys
 import threading
@@ -432,7 +433,7 @@ class TestDumpAndCompressContract:
         assert "zstd" in popen_calls, "zstd must be invoked"
 
     def test_raises_on_pg_dump_nonzero_exit(self, tmp_path):
-        """_dump_and_compress must raise RuntimeError when pg_dump returns non-zero.
+        """_dump_and_compress must raise RuntimeError when pg_dump returns non-zero, with its stderr.
 
         # 1 mock — subprocess.Popen replaced with stubs
         """
@@ -442,6 +443,7 @@ class TestDumpAndCompressContract:
 
         pg_mock = MagicMock()
         pg_mock.stdout = None
+        pg_mock.stderr.read.return_value = b"pg_dump: error: aborting because of server version mismatch\n"
         pg_mock.wait.return_value = 1  # non-zero exit
         pg_mock.__enter__ = MagicMock(return_value=pg_mock)
         pg_mock.__exit__ = MagicMock(return_value=False)
@@ -457,7 +459,7 @@ class TestDumpAndCompressContract:
 
         with (
             patch("utils.executors.pg_backup_executor.subprocess.Popen", side_effect=_fake_popen),
-            pytest.raises(RuntimeError, match="pg_dump exited with code 1"),
+            pytest.raises(RuntimeError, match=r"pg_dump exited with code 1: .*server version mismatch"),
         ):
             _dump_and_compress(job_id, env, out_path)
 
@@ -490,6 +492,20 @@ class TestDumpAndCompressContract:
             pytest.raises(RuntimeError, match="zstd exited with code 1"),
         ):
             _dump_and_compress(job_id, env, out_path)
+
+
+def test_image_client_major_matches_compose_postgres():
+    """pg_dump refuses servers newer than itself, so both versions must be bumped together (#184)."""
+    root = Path(__file__).resolve().parents[3]
+    dockerfile = root / "services" / "bot-core" / "Dockerfile"
+    composes = sorted(root.glob("docker-compose*.yml"))
+    if not dockerfile.exists() or not composes:
+        pytest.skip("repo root not available (running inside the image)")
+
+    client = re.findall(r"^\s*postgresql-client-(\d+)\b", dockerfile.read_text(), re.MULTILINE)
+    servers = {m for c in composes for m in re.findall(r"image:\s*postgres:(\d+)", c.read_text())}
+    assert len(client) == 1
+    assert servers == set(client)
 
 
 # ===========================================================================

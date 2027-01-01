@@ -158,11 +158,12 @@ def _dump_and_compress(job_id: str, env: dict, tmp_path: Path) -> None:
             pg.stdout.close()
 
         _zst_out, zst_err = zst.communicate()
+        pg_err = pg.stderr.read()
         pg_rc = pg.wait()
         zst_rc = zst.returncode
 
     if pg_rc != 0:
-        raise RuntimeError(f"pg_dump exited with code {pg_rc}")
+        raise RuntimeError(f"pg_dump exited with code {pg_rc}: {pg_err.decode().strip()}")
     if zst_rc != 0:
         raise RuntimeError(f"zstd exited with code {zst_rc}: {zst_err.decode().strip()}")
 
